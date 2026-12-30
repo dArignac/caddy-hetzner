@@ -133,3 +133,13 @@ No custom Personal Access Token (PAT) or repository secrets are required. The wo
 | [`docker/metadata-action`](https://github.com/docker/metadata-action) (`v5`) | Generates OCI labels and semantic version image tags |
 | [`docker/build-push-action`](https://github.com/docker/build-push-action) (`v6`) | Builds (and on `main` releases, pushes) the Docker image |
 | [`softprops/action-gh-release`](https://github.com/softprops/action-gh-release) (`v2`) | Creates the Git tag and GitHub Release with generated changelog |
+
+### Automated Dependency Updates & Pinning
+
+- **Version Pinning**: Both stages in [`Dockerfile`](Dockerfile) are pinned to explicit Caddy semver tags with immutable `@sha256:` digests, and all GitHub Actions in [`.github/workflows/`](.github/workflows/) are pinned to full 40-character commit SHAs.
+- **Dependabot ([`.github/dependabot.yml`](.github/dependabot.yml))**: Checks weekly for `docker` and `github-actions` updates with a 3-day supply-chain cooldown. `Dockerfile` updates use `fix(deps)` commits (triggering a new patch release of `caddy-hetzner`), while `github-actions` updates use `ci(deps)` commits (skipping unnecessary image releases).
+- **Auto-Merge & Triage ([`.github/workflows/dependabot-auto-merge.yml`](.github/workflows/dependabot-auto-merge.yml))**:
+  - **Patch & Minor updates**: Automatically approved and queued for squash auto-merge once `Build Docker Image (PR)` passes.
+  - **Major updates**: Assigned to `@darignac` with a change summary for manual review and approval.
+
+> **Required GitHub Repository Settings:** For auto-merge and auto-approval to work, enable **Allow auto-merge** under **Settings → General → Pull Requests**, and **Allow GitHub Actions to create and approve pull requests** under **Settings → Actions → General**.
